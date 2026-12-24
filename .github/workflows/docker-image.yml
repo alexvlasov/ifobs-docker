@@ -6,16 +6,20 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
-
     steps:
     - name: Checkout code
       uses: actions/checkout@v2
+    - name: Build Docker image for pull request
+      if: github.event_name == 'pull_request'
+      run: docker build --tag ifobs:ci .
     - name: Build and push Docker images
+      if: github.event_name == 'push'
       uses: docker/build-push-action@v1
       with:
         username: ${{ secrets.DOCKER_USERNAME }}
